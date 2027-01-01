@@ -9,7 +9,7 @@ use thiserror::Error;
 use tokio::net::TcpStream;
 use tokio_rustls::{
     TlsConnector,
-    rustls::{ClientConfig, RootCertStore},
+    rustls::{ClientConfig, RootCertStore, crypto::aws_lc_rs},
 };
 use tokio_util::{codec::Framed, either::Either};
 
@@ -43,7 +43,9 @@ pub async fn connect(host: &str, port: u16, tls: bool) -> Result<Connection, Con
         if good == 0 {
             return Err(ConnectionError::AddCerts { bad });
         }
-        let config = ClientConfig::builder()
+        let config = ClientConfig::builder_with_provider(aws_lc_rs::default_provider().into())
+            .with_safe_default_protocol_versions()
+            .map_err(ConnectionError::ProtoVersions)?
             .with_root_certificates(root_cert_store)
             .with_no_client_auth();
         let connector = TlsConnector::from(Arc::new(config));
@@ -67,6 +69,8 @@ pub enum ConnectionError {
     LoadStore(String),
     #[error("failed to add certificates from system store: all {bad} certs were invalid")]
     AddCerts { bad: usize },
+    #[error("failed to configure TLS versions")]
+    ProtoVersions(tokio_rustls::rustls::Error),
     #[error("invalid TLS server name")]
     ServerName(#[from] InvalidDnsNameError),
     #[error("failed to establish TLS connection")]

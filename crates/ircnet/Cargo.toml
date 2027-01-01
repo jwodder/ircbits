@@ -21,7 +21,7 @@ pbkdf2 = "0.13.0"
 rand = "0.10.0"
 replace_with = "0.1.8"
 rustls-native-certs = "0.8.1"
-rustls-pki-types = "1.10.0"
+rustls-pki-types = "1.16.0"
 serde = { workspace = true, features = ["derive"], optional = true }
 sha1 = "0.11.0"
 sha2 = "0.11.0"
@@ -29,7 +29,7 @@ stringprep = "0.1.5"
 strum.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["net", "time"] }
-tokio-rustls = "0.26.2"
+tokio-rustls = "0.26.6"
 tokio-util = { version = "0.7.10", features = ["codec"] }
 tracing.workspace = true
 
